@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id                   Int                  @id @default(autoincrement())
+  firstName            String               @map("first_name")
+  lastName             String               @map("last_name")
+  dateOfBirth          DateTime?            @map("date_of_birth")
+  parentNames          String?              @map("parent_names")
+  parentPhone          String?              @map("parent_phone")
+  parentEmail          String?              @map("parent_email")
+  primaryHospital      String?              @map("primary_hospital")
+  primaryOncologist    String?              @map("primary_oncologist")
+  currentDiseaseStatus String?              @map("current_disease_status")
+  currentSummary       String?              @map("current_summary")
+  mainPendingIssue     String?              @map("main_pending_issue")
+  nextStep             String?              @map("next_step")
+  caseStatus           String               @default("Active") @map("case_status")
+  createdAt            DateTime             @default(now()) @map("created_at")
+  updatedAt            DateTime             @updatedAt @map("updated_at")
+  archivedAt           DateTime?            @map("archived_at")
+
+  diagnosisDetails DiagnosisDetail[]
+  treatmentPlans   TreatmentPlan[]
+  doctorsOpinions  DoctorOpinion[]
+  consideredOptions ConsideredOption[]
+  timelineEntries  TimelineEntry[]
+  tasks            Task[]
+
+  @@map("patients")
+}
+
+model DiagnosisDetail {
+  id                     Int      @id @default(autoincrement())
+  patientId              Int      @map("patient_id")
+  primaryDiagnosis       String   @map("primary_diagnosis")
+  subDiagnosis           String?  @map("sub_diagnosis")
+  dateOfDiagnosis        DateTime? @map("date_of_diagnosis")
+  stageOrRiskGroup       String?  @map("stage_or_risk_group")
+  diseaseStatus          String?  @map("disease_status")
+  pathologyNotes         String?  @map("pathology_notes")
+  cytogenetics           String?  @map("cytogenetics")
+  mutationsFusions       String?  @map("mutations_fusions")
+  molecularTestingStatus String?  @default("Unknown") @map("molecular_testing_status")
+  targetableFindings     String?  @default("Unclear") @map("targetable_findings")
+  targetedTherapyNotes   String?  @map("targeted_therapy_notes")
+  notes                  String?
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("diagnosis_details")
+}
+
+model TreatmentPlan {
+  id                     Int      @id @default(autoincrement())
+  patientId              Int      @map("patient_id")
+  protocolOrRegimen      String?  @map("protocol_or_regimen")
+  protocolNameOrNumber   String?  @map("protocol_name_or_number")
+  treatmentType          String?  @map("treatment_type")
+  treatmentIntent        String?  @map("treatment_intent")
+  currentPhase           String?  @map("current_phase")
+  currentCycleDayWeek    String?  @map("current_cycle_day_week")
+  treatmentStartDate     DateTime? @map("treatment_start_date")
+  nextTreatmentDate      DateTime? @map("next_treatment_date")
+  treatmentWindow        String?  @map("treatment_window")
+  expectedNextTestOrScan String?  @map("expected_next_test_or_scan")
+  nextDecisionPoint      String?  @map("next_decision_point")
+  currentPlanSummary     String?  @map("current_plan_summary")
+  whatCouldChangePlan    String?  @map("what_could_change_plan")
+  notes                  String?
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("treatment_plans")
+}
+
+model DoctorOpinion {
+  id                       Int      @id @default(autoincrement())
+  patientId                Int      @map("patient_id")
+  entryType                String   @map("entry_type")
+  doctorName               String   @map("doctor_name")
+  role                     String?
+  institution              String?
+  phone                    String?
+  email                    String?
+  dateConsulted            DateTime? @map("date_consulted")
+  reasonInvolved           String?  @map("reason_involved")
+  recommendationSummary    String?  @map("recommendation_summary")
+  differsFromCurrentPlan   String?  @map("differs_from_current_plan")
+  statusOfRecommendation   String?  @map("status_of_recommendation")
+  followUpNeeded           String?  @map("follow_up_needed")
+  notes                    String?
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("doctors_opinions")
+}
+
+model ConsideredOption {
+  id                Int      @id @default(autoincrement())
+  patientId         Int      @map("patient_id")
+  optionName        String   @map("option_name")
+  suggestedBy       String?  @map("suggested_by")
+  dateDiscussed     DateTime? @map("date_discussed")
+  whyConsidered     String?  @map("why_considered")
+  currentStatus     String?  @map("current_status")
+  whyNotCurrentPlan String?  @map("why_not_current_plan")
+  followUpNeeded    String?  @map("follow_up_needed")
+  notes             String?
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("considered_options")
+}
+
+model TimelineEntry {
+  id                       Int      @id @default(autoincrement())
+  patientId                Int      @map("patient_id")
+  eventDate                DateTime @map("event_date")
+  category                 String
+  title                    String
+  details                  String?
+  source                   String?
+  followUpNeeded           String?  @map("follow_up_needed")
+  relatedTaskId            Int?     @map("related_task_id")
+  relatedDoctorOpinionId   Int?     @map("related_doctor_opinion_id")
+  relatedConsideredOptionId Int?    @map("related_considered_option_id")
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("timeline_entries")
+}
+
+model Task {
+  id                       Int      @id @default(autoincrement())
+  patientId                Int      @map("patient_id")
+  title                    String
+  details                  String?
+  category                 String?
+  owner                    String?
+  dueDate                  DateTime? @map("due_date")
+  reminderDatetime         DateTime? @map("reminder_datetime")
+  status                   String   @default("Open")
+  relatedTimelineEntryId   Int?     @map("related_timeline_entry_id")
+  relatedDoctorOpinionId   Int?     @map("related_doctor_opinion_id")
+  relatedConsideredOptionId Int?    @map("related_considered_option_id")
+  completionNote           String?  @map("completion_note")
+  completedAt              DateTime? @map("completed_at")
+  calendarEventId          String?  @map("calendar_event_id")
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("tasks")
+}
